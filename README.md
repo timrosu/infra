@@ -17,7 +17,7 @@ These inputs then get copied over to the main flake file and lock file gets gene
 
 - [x] auto-generating flake.nix
 - [ ] lock flattening/auto input follow
-- [ ] flake modules
-- [ ] auto-loading of modules
-- [ ] NixOS Facter
+- [x] flake modules
+- [x] auto-loading of modules
+- [x] NixOS Facter
 - [ ] manage home env (home-manager)
