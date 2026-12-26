@@ -1,0 +1,7 @@
+formatter = "off"
+preset    = "nixpkgs-package"
+[attrs]
+blank-lines = 1
+merge       = true
+[lets]
+sort = true
