@@ -1,5 +1,6 @@
 {
   lib,
+  den,
   inputs,
   ...
 }:
@@ -20,5 +21,8 @@
     inputs.flake-file.flakeModules.auto-follow
   ];
 
-  den.schema.user.classes = lib.mkDefault [ "homeManager" ];
+  den.schema = {
+    host.includes = [ den.batteries.user-aspects ];
+    user.classes = lib.mkDefault [ "homeManager" ];
+  };
 }
