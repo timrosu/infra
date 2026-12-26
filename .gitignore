@@ -10,6 +10,3 @@
 
 # pre-commit
 .pre-commit-config.yaml
-
-# keep deploy-rs here for a while
-/modules/flake-parts/deploy.nix

@@ -1,4 +1,9 @@
-{ lib, inputs, ... }:
+{
+  lib,
+  inputs,
+  self,
+  ...
+}:
 {
   flake-file.inputs = {
     git-hooks = {
@@ -6,6 +11,7 @@
       url = "github:cachix/git-hooks.nix";
     };
 
+    make-shell.url = "github:nicknovitski/make-shell";
     pedantix.url = "github:swarsel/pedantix";
     treefmt-nix.url = "github:numtide/treefmt-nix";
   };
@@ -14,34 +20,40 @@
     inputs.treefmt-nix.flakeModule
     inputs.git-hooks.flakeModule
     inputs.pedantix.flakeModules.default
+    inputs.make-shell.flakeModules.default
   ];
 
   perSystem =
-    { pkgs, self', ... }:
     {
+      config,
+      pkgs,
+      self',
+      ...
+    }:
+    {
+      make-shells.default.packages = [
+        config.treefmt.build.wrapper
+      ];
+
       pre-commit.settings.hooks.nix-fmt = {
         enable = true;
         entry = lib.getExe self'.formatter;
       };
 
       treefmt = {
-        projectRoot = self';
         programs = {
           # nix
           deadnix.enable = true;
-          statix.enable = true;
-          nixfmt = {
-            enable = true;
-            package = pkgs.nixfmt-rs;
-          };
 
           # dockerfile
           dockerfmt = {
             enable = true;
+
             includes = [
               "*/Dockerfile"
               "*/Containerfile"
             ];
+
             priority = 1;
           };
 
@@ -55,43 +67,9 @@
             indentation = "  ";
           };
 
-          # yaml
-          yamlfmt = {
+          nixfmt = {
             enable = true;
-            settings.formatter = {
-              type = "basic";
-              line_ending = "lf";
-              indent = 2;
-              indentless_arrays = true;
-              trim_trailing_whitespace = true;
-              force_quote_style = "single";
-              force_array_style = "block";
-              retain_line_breaks = true;
-            };
-            priority = 2;
-          };
-
-          # toml
-          taplo = {
-            enable = true;
-            settings.formatting = {
-              align_entries = true;
-              allowed_blank_lines = 0;
-              indent_tables = true;
-              reorder_keys = true;
-            };
-          };
-
-          # other
-          prettier = {
-            enable = true;
-            settings.tabWidth = 2;
-            settings.embeddedLanguageFormatting = "auto";
-            excludes = [
-              "*.yaml"
-              "*.yml"
-            ];
-            priority = 1;
+            package = pkgs.nixfmt-rs;
           };
 
           pedantix = {
@@ -106,11 +84,59 @@
             priority = -2;
           };
 
+          # other
+          prettier = {
+            enable = true;
+
+            excludes = [
+              "*.yaml"
+              "*.yml"
+            ];
+
+            priority = 1;
+
+            settings = {
+              embeddedLanguageFormatting = "auto";
+              tabWidth = 2;
+            };
+          };
+
           shfmt.enable = true;
+          statix.enable = true;
+
+          # toml
+          taplo = {
+            enable = true;
+
+            settings.formatting = {
+              align_entries = true;
+              allowed_blank_lines = 0;
+              indent_tables = true;
+              reorder_keys = true;
+            };
+          };
+
+          # yaml
+          yamlfmt = {
+            enable = true;
+            priority = 2;
+
+            settings.formatter = {
+              force_array_style = "block";
+              force_quote_style = "single";
+              indent = 2;
+              indentless_arrays = true;
+              line_ending = "lf";
+              retain_line_breaks = true;
+              trim_trailing_whitespace = true;
+              type = "basic";
+            };
+          };
         };
 
-        # projectRootFile = "flake.nix";
+        projectRoot = self;
 
+        # projectRootFile = "flake.nix";
         settings = {
           excludes = [
             "LICENSE"

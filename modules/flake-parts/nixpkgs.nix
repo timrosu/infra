@@ -1,7 +1,7 @@
 {
   inputs,
-  withSystem,
   self,
+  withSystem,
   ...
 }:
 {
