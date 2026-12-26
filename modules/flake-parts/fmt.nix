@@ -69,6 +69,7 @@
 
           nixfmt = {
             enable = true;
+            excludes = [ "flake.nix" ];
             package = pkgs.nixfmt-rs;
           };
 
